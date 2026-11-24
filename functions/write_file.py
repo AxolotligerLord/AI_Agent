@@ -1,0 +1,16 @@
+import os
+
+def write_file(working_directory: str, file_path: str, content: str) -> str:
+    try:
+        absolute = os.path.abspath(working_directory)
+        target = os.path.normpath(os.path.join(absolute, file_path))
+        if  os.path.commonpath([target, absolute]) != absolute:
+            return f'Error: Cannot write to "{file_path}" as it is outside the permitted working directory'
+        elif os.path.isdir(target):
+            return f'Error: Cannot write to "{file_path}" as it is a directory'
+        os.makedirs(file_path, exist_ok=True)
+        with open(target, "w") as f:
+            f.write(content)
+        return f'Successfully wrote to "{file_path}" ({len(content)} characters written)'
+    except Exception as e:
+        return f"Error: {e}"
