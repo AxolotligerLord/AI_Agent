@@ -1,10 +1,12 @@
-import os
-import json
-from prompts import system_prompt
-from call_functions import available_functions
-from openai import OpenAI
-from dotenv import load_dotenv
 import argparse
+import json
+import os
+
+from dotenv import load_dotenv
+from openai import OpenAI
+
+from call_functions import available_functions, call_function
+from prompts import system_prompt
 
 load_dotenv()
 
@@ -37,23 +39,34 @@ response = client.chat.completions.create(
 
 message = response.choices[0].message
 
-if message.tool_calls not in [None,""]:
+
+if message.tool_calls:
     for tool_call in message.tool_calls:
         function_args = json.loads(tool_call.function.arguments or "{}")
-        print(f"Calling function: {tool_call.function.name}({function_args})")
+        result_message = call_function(tool_call)
+        if not result_message["content"]:
+            raise ValueError("content is empty")
+        if args.verbose:
+            print(f"-> {result_message['content']}")
+        else:
+            print(f"{result_message['content']}")
 else:
     if response.usage is None:
         raise RuntimeError("failed API request")
-    if args.verbose == True:
+    if args.verbose:
         print(
-            "User prompt:", args.user_prompt,"\n",
-            "Prompt tokens:", response.usage.prompt_tokens,"\n",
-            "Response tokens:", response.usage.completion_tokens,"\n",
-        "Response:","\n",
-        response.choices[0].message.content
+            "User prompt:",
+            args.user_prompt,
+            "\n",
+            "Prompt tokens:",
+            response.usage.prompt_tokens,
+            "\n",
+            "Response tokens:",
+            response.usage.completion_tokens,
+            "\n",
+            "Response:",
+            "\n",
+            response.choices[0].message.content,
         )
     else:
-        print(
-        "Response:","\n",
-        response.choices[0].message.content
-        )
+        print("Response:", "\n", response.choices[0].message.content)
