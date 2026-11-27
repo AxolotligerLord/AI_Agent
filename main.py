@@ -18,6 +18,11 @@ def main():
         parser.add_argument(
             "--verbose", action="store_true", help="Enable verbose output"
         )
+        parser.add_argument(
+            "--debug",
+            action="store_true",
+            help="gives information about model type, response status and system prompt.",
+        )
         args = parser.parse_args()
 
         api_key = os.environ.get("OPENROUTER_API_KEY")
@@ -68,6 +73,10 @@ def main():
                     )
                 else:
                     print("Response:", "\n", response.choices[0].message.content)
+                if args.debug:
+                    print("Model:", response.model)
+                    print("Finish reason:", response.choices[0].finish_reason)
+                    print("System prompt:", chosen_prompt)
                 return
         raise RuntimeError("Maximum iterations reached without a final model response.")
     except RuntimeError as e:

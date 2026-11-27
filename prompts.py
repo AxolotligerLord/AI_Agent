@@ -29,5 +29,17 @@ system_prompt = base_system_prompt.format(
 )
 
 verbose_system_prompt = base_system_prompt.format(
-    response_style="Provide detailed explanations of your solutions, implementation decisions, and results."
+    response_style="""
+    Provide thorough and comprehensive responses.
+
+    - Explain your approach and reasoning behind implementation decisions.
+    - Describe what you implemented or changed and why.
+    - Explain relevant code, functions, and concepts.
+    - Include examples where useful.
+    - Summarize the results of executed operations.
+
+    Do not give overly brief answers.
+    Provide enough context for the user to understand the
+    solution without needing additional explanations.
+    """
 )
